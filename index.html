@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>City Care + | Professional Medical Booking</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #1e40af; 
+            --secondary: #3b82f6;
+            --bg-canvas: #f1f5f9;
+            --glass-bg: rgba(255, 255, 255, 0.8);
+            --glass-border: rgba(255, 255, 255, 0.3);
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --border: #e2e8f0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+
+        body { 
+            background-color: var(--bg-canvas);
+            color: var(--text-dark);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: 
+                radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(30, 64, 175, 0.1) 0px, transparent 50%);
+            z-index: -1;
+        }
+
+        nav {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            padding: 18px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--glass-border);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .logo { font-size: 22px; font-weight: 800; color: var(--primary); letter-spacing: -1px; }
+        .nav-btns button {
+            padding: 10px 20px;
+            margin-left: 10px;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            background: rgba(255,255,255,0.5);
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+        .nav-btns button.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+        .container { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
+        .grid-layout { display: grid; grid-template-columns: 1fr 380px; gap: 32px; }
+        @media (max-width: 950px) { .grid-layout { grid-template-columns: 1fr; } }
+
+        .card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px -10px rgba(0,0,0,0.05);
+        }
+        .step-tag { font-size: 12px; font-weight: 800; color: var(--secondary); text-transform: uppercase; margin-bottom: 10px; display: block; letter-spacing: 1px; }
+        h2 { font-size: 22px; margin-bottom: 25px; font-weight: 800; }
+
+        .selection-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+        .item-box {
+            padding: 20px;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            cursor: pointer;
+            transition: 0.3s;
+            background: rgba(255,255,255,0.4);
+        }
+        .item-box:hover { transform: translateY(-3px); background: #fff; border-color: var(--secondary); }
+        .item-box.selected { border-color: var(--primary); background: #fff; border-width: 2px; box-shadow: 0 0 0 4px rgba(30, 64, 175, 0.1); }
+        .item-box h4 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+        .item-box p { font-size: 13px; color: var(--text-muted); font-weight: 500; }
+
+        .input-label { font-size: 14px; font-weight: 700; color: var(--text-dark); margin-top: 15px; display: block; }
+        .input-field { 
+            width: 100%; padding: 15px; border: 1px solid var(--border); border-radius: 14px; margin: 8px 0 20px; 
+            font-size: 15px; background: rgba(255,255,255,0.6); outline: none;
+        }
+
+        .time-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 12px; }
+        .time-pill {
+            padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: white;
+            cursor: pointer; text-align: center; font-size: 14px; font-weight: 700;
+        }
+        .time-pill.selected { background: var(--primary); color: white; }
+        .time-pill:disabled { opacity: 0.3; cursor: not-allowed; text-decoration: line-through; }
+
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 15px; border-bottom: 1px solid rgba(0,0,0,0.05); padding-bottom: 10px; }
+        .val { font-weight: 800; }
+        .total-price { font-size: 32px; font-weight: 900; color: var(--success); margin-top: 10px; }
+        .btn-submit { 
+            width: 100%; background: var(--primary); color: white; padding: 18px; border: none; 
+            border-radius: 16px; font-weight: 800; font-size: 16px; cursor: pointer; margin-top: 25px;
+        }
+        .btn-submit:disabled { opacity: 0.3; cursor: not-allowed; }
+
+        .admin-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .admin-table th, .admin-table td { padding: 15px; border: 1px solid var(--border); text-align: left; }
+        .status-tag { padding: 6px 12px; border-radius: 8px; font-size: 11px; font-weight: 800; }
+        .status-pending { background: #fef3c7; color: #92400e; }
+        .status-done { background: #dcfce7; color: #166534; }
+        .action-btn { padding: 8px 12px; border: none; border-radius: 8px; cursor: pointer; color: white; font-weight: 700; margin-right: 5px; }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="logo">CITY CARE +</div>
+    <div class="nav-btns">
+        <button id="btnPatient" class="active" onclick="toggleView('patient')">Patient Portal</button>
+        <button id="btnAdmin" onclick="toggleView('admin')">Staff Dashboard</button>
+    </div>
+</nav>
+
+<div class="container">
+    
+    <div id="sectionPatient" class="grid-layout">
+        <main>
+            <div class="card">
+                <span class="step-tag">Step 01</span>
+                <h2>Choose Department</h2>
+                <div id="catGrid" class="selection-grid"></div>
+            </div>
+
+            <div class="card">
+                <span class="step-tag">Step 02</span>
+                <h2>Select Service Offer</h2>
+                <div id="servGrid" class="selection-grid"></div>
+            </div>
+
+            <div class="card">
+                <span class="step-tag">Step 03</span>
+                <h2>Patient & Time Info</h2>
+                <label class="input-label">Full Legal Name</label>
+                <input type="text" id="inName" class="input-field" placeholder="e.g. Jawad">
+                
+                <label class="input-label">Appointment Date</label>
+                <input type="date" id="inDate" class="input-field" onchange="loadTimeSlots()">
+
+                <label class="input-label" style="margin-bottom: 12px;">Available Slots</label>
+                <div id="timeGrid" class="time-grid"></div>
+            </div>
+        </main>
+
+        <aside>
+            <div class="card" style="position: sticky; top: 120px;">
+                <h2>Summary</h2>
+                <div class="summary-row"><span>Dept</span><span id="sumDept" class="val">-</span></div>
+                <div class="summary-row"><span>Service</span><span id="sumServ" class="val">-</span></div>
+                <div class="summary-row"><span>Schedule</span><span id="sumDate" class="val">-</span></div>
+                
+                <div style="margin-top: 25px; text-align: center;">
+                    <p style="font-size: 13px; color: var(--text-muted);">Consultation Fee</p>
+                    <p id="sumPrice" class="total-price">$0</p>
+                </div>
+                <button id="btnConfirm" class="btn-submit" disabled onclick="saveBooking()">Secure Appointment</button>
+            </div>
+        </aside>
+    </div>
+
+    <div id="sectionAdmin" class="hidden">
+        <div class="card">
+            <h2>Appointments Master List</h2>
+            <div style="overflow-x: auto;">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Dept</th>
+                            <th>Service</th>
+                            <th>Schedule</th>
+                            <th>Status</th>
+                            <th>Manage</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const APP_DATA = {
+        categories: [
+            { id: 'gm', name: 'General Medicine', icon: '🩺' },
+            { id: 'dc', name: 'Dental Clinic', icon: '🦷' },
+            { id: 'ec', name: 'Eye Care', icon: '👁️' },
+            { id: 'ds', name: 'Dermatology', icon: '✨' },
+            { id: 'mh', name: 'Mental Health', icon: '🧠' },
+            { id: 'cd', name: 'Cardiology', icon: '❤️' },
+            { id: 'op', name: 'Orthopedics', icon: '🦴' }
+        ],
+        services: {
+            gm: [
+                {n:'Annual Checkup', p:100}, {n:'Flu Treatment', p:45}, {n:'Blood Panel', p:65}, 
+                {n:'Vaccination', p:30}, {n:'Physical Exam', p:120}, {n:'BP Consult', p:40}
+            ],
+            dc: [
+                {n:'Deep Cleaning', p:95}, {n:'Root Canal', p:420}, {n:'Cavity Fill', p:140}, 
+                {n:'Wisdom Removal', p:300}, {n:'Dental X-Ray', p:50}, {n:'Whitening', p:250}
+            ],
+            ec: [
+                {n:'Vision Exam', p:55}, {n:'Retinal Scan', p:120}, {n:'Lens Fitting', p:75}, 
+                {n:'Glaucoma Test', p:90}, {n:'LASIK Consult', p:110}, {n:'Red Eye Exam', p:45}
+            ],
+            ds: [
+                {n:'Skin Screening', p:180}, {n:'Acne Therapy', p:90}, {n:'Mole Removal', p:160}, 
+                {n:'Chemical Peel', p:130}, {n:'Laser Therapy', p:200}, {n:'Eczema Consult', p:75}
+            ],
+            mh: [
+                {n:'Psychotherapy', p:160}, {n:'CBT Session', p:140}, {n:'Grief Support', p:110}, 
+                {n:'Anxiety Consult', p:125}, {n:'Stress MGMT', p:100}, {n:'ADHD Screening', p:180}
+            ],
+            cd: [
+                {n:'ECG / EKG', p:150}, {n:'Heart Echo', p:350}, {n:'Stress Test', p:280}, 
+                {n:'Cardiac Ultrasound', p:400}, {n:'Lipid Screening', p:80}, {n:'Artery Consult', p:190}
+            ],
+            op: [
+                {n:'Joint Exam', p:130}, {n:'Fracture Check',p:95}, {n:'Spine Evaluation', p:220}, 
+                {n:'Physical Therapy', p:85}, {n:'Sports Injury', p:160}, {n:'Bone Density', p:140}
+            ]
+        },
+        slots: ["08:00 AM", "09:30 AM", "11:00 AM", "01:00 PM", "02:30 PM", "04:00 PM", "05:30 PM"]
+    };
+
+    let state = { dept: 'gm', serv: null, date: "", time: "" };
+
+    window.onload = function() {
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('inDate').setAttribute('min', today);
+        renderCategories();
+        renderServices('gm');
+    };
+
+    function toggleView(v) {
+        document.getElementById('sectionPatient').classList.toggle('hidden', v !== 'patient');
+        document.getElementById('sectionAdmin').classList.toggle('hidden', v !== 'admin');
+        document.getElementById('btnPatient').classList.toggle('active', v === 'patient');
+        document.getElementById('btnAdmin').classList.toggle('active', v === 'admin');
+        if(v === 'admin') loadAdminTable();
+    }
+
+    function renderCategories() {
+        const grid = document.getElementById('catGrid');
+        grid.innerHTML = "";
+        APP_DATA.categories.forEach(c => {
+            const div = document.createElement('div');
+            div.className = `item-box ${state.dept === c.id ? 'selected' : ''}`;
+            div.innerHTML = `<h4>${c.icon} ${c.name}</h4><p>Specialized Unit</p>`;
+            div.onclick = () => {
+                state.dept = c.id; state.serv = null; 
+                renderCategories(); renderServices(c.id); updateUI();
+            };
+            grid.appendChild(div);
+        });
+    }
+
+    function renderServices(id) {
+        const grid = document.getElementById('servGrid');
+        grid.innerHTML = "";
+        APP_DATA.services[id].forEach(s => {
+            const div = document.createElement('div');
+            div.className = `item-box ${state.serv?.n === s.n ? 'selected' : ''}`;
+            div.innerHTML = `<h4>${s.n}</h4><p>Fee: $${s.p}</p>`;
+            div.onclick = () => {
+                state.serv = s; renderServices(id); updateUI();
+            };
+            grid.appendChild(div);
+        });
+    }
+
+    function loadTimeSlots() {
+        state.date = document.getElementById('inDate').value;
+        const grid = document.getElementById('timeGrid');
+        grid.innerHTML = "";
+        if(!state.date) return;
+        APP_DATA.slots.forEach(t => {
+            const btn = document.createElement('button');
+            btn.className = `time-pill ${state.time === t ? 'selected' : ''}`;
+            btn.innerText = t;
+            btn.onclick = () => { state.time = t; loadTimeSlots(); updateUI(); };
+            grid.appendChild(btn);
+        });
+        updateUI();
+    }
+
+    function updateUI() {
+        const deptName = APP_DATA.categories.find(c => c.id === state.dept).name;
+        const name = document.getElementById('inName').value;
+        document.getElementById('sumDept').innerText = deptName;
+        document.getElementById('sumServ').innerText = state.serv ? state.serv.n : '-';
+        document.getElementById('sumDate').innerText = state.date ? `${state.date} @ ${state.time || '??'}` : '-';
+        document.getElementById('sumPrice').innerText = `$${state.serv ? state.serv.p : 0}`;
+        document.getElementById('btnConfirm').disabled = !(state.serv && state.date && state.time && name.length > 2);
+    }
+
+    document.getElementById('inName').addEventListener('input', updateUI);
+
+    function saveBooking() {
+        const app = {
+            id: Date.now(),
+            name: document.getElementById('inName').value,
+            dept: APP_DATA.categories.find(c => c.id === state.dept).name,
+            service: state.serv.n,
+            date: state.date,
+            time: state.time,
+            status: 'Pending'
+        };
+        let list = JSON.parse(localStorage.getItem('premium_apps')) || [];
+        list.push(app);
+        localStorage.setItem('premium_apps', JSON.stringify(list));
+        alert("Appointment Secured Successfully!");
+        location.reload();
+    }
+
+    function loadAdminTable() {
+        const tbody = document.getElementById('adminTableBody');
+        tbody.innerHTML = "";
+        let list = JSON.parse(localStorage.getItem('premium_apps')) || [];
+        list.forEach(item => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><b>${item.name}</b></td>
+                <td>${item.dept}</td>
+                <td>${item.service}</td>
+                <td>${item.date} ${item.time}</td>
+                <td><span class="status-tag ${item.status === 'Done' ? 'status-done' : 'status-pending'}">${item.status}</span></td>
+                <td>
+                    <button class="action-btn" style="background:var(--success)" onclick="markDone(${item.id})">Done</button>
+                    <button class="action-btn" style="background:var(--danger)" onclick="deleteApp(${item.id})">Del</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function markDone(id) {
+        let list = JSON.parse(localStorage.getItem('premium_apps'));
+        list = list.map(i => i.id === id ? {...i, status: 'Done'} : i);
+        localStorage.setItem('premium_apps', JSON.stringify(list));
+        loadAdminTable();
+    }
+
+    function deleteApp(id) {
+        if(confirm("Delete this record?")) {
+            let list = JSON.parse(localStorage.getItem('premium_apps'));
+            list = list.filter(i => i.id !== id);
+            localStorage.setItem('premium_apps', JSON.stringify(list));
+            loadAdminTable();
+        }
+    }
+</script>
+
+</body>
+</html>
